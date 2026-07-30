@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>기업 분석하기</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>기업 분석하기</h1>
+  <p style="color:#777; font-size:14px;">기업명과 참고 자료(홈페이지 소개, 기사 일부, 재무자료 등 아무거나)를 붙여넣으면 AI가 방향성·최근 이슈·글로벌 시장·재무 분석으로 정리해줘요. 참고 자료에 없는 내용은 지어내지 않아요.</p>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="company_name">기업명</label>
+    <input type="text" id="company_name" name="company_name" placeholder="예: 삼성전자" value="{{ company_name }}" required>
+
+    <label for="raw_notes">참고 자료 (홈페이지 소개, 기사, 재무자료 등 붙여넣기)</label>
+    <textarea id="raw_notes" name="raw_notes" placeholder="예: 삼성전자 홈페이지 소개 문구, 최근 기사 내용, 사업보고서 일부 등을 붙여넣어주세요." style="min-height:160px;">{{ raw_notes }}</textarea>
+
+    <button type="submit">분석하기</button>
+  </form>
+  <a class="back-link" href="{{ url_for('companies_index') }}">← 기업 목록으로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

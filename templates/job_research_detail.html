@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.job_role }} 직무 리서치</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="top-bar">
+    <h1>{{ data.job_role }}</h1>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <a class="button" href="{{ url_for('job_research_interview_new', job_role=data.job_role) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 인터뷰 기록</a>
+      <a class="button" href="{{ url_for('job_research_posting_new', job_role=data.job_role) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 공고 기록</a>
+    </div>
+  </div>
+
+  {% if data.reason %}<p style="color:#777;">관심 계기: {{ data.reason }}</p>{% endif %}
+
+  <h2 style="font-size:18px;">인터뷰 기록 ({{ data.interviews|length }}건)</h2>
+  {% if data.interviews|length == 0 %}
+    <div class="empty">아직 기록된 인터뷰가 없어요.</div>
+  {% else %}
+    {% for iv in data.interviews %}
+      <div class="card">
+        <span class="category">{{ iv.company }} · {{ iv.department }}</span>
+        <div class="tags">{% for k in iv.task_keywords %}<span>#{{ k }}</span>{% endfor %}</div>
+        <p><strong>필요 역량:</strong> {{ iv.competency_keywords | join(', ') }}</p>
+        {% if iv.notes %}<p>{{ iv.notes }}</p>{% endif %}
+        <form method="post" action="{{ url_for('job_research_interview_delete', job_role=data.job_role, idx=loop.index0) }}" style="margin-top:8px;">
+          <button type="button" class="button-secondary" style="padding:2px 10px; font-size:13px;" onclick="confirmDelete(this, '한번 더 누르면 삭제돼요')">삭제</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <h2 style="font-size:18px; margin-top:24px;">채용공고 기록 ({{ data.postings|length }}건)</h2>
+  {% if data.postings|length == 0 %}
+    <div class="empty">아직 기록된 공고가 없어요.</div>
+  {% else %}
+    {% for p in data.postings %}
+      <div class="card">
+        <span class="category">{{ p.company }} · {{ p.department }}</span>
+        <p><strong>담당업무:</strong> {{ p.responsibilities }}</p>
+        <p><strong>자격요건:</strong> {{ p.requirements }}</p>
+        <p><strong>우대사항:</strong> {{ p.preferred }}</p>
+        {% if p.essay_questions %}
+          <p><strong>자소서 문항:</strong></p>
+          <ul>{% for q in p.essay_questions %}<li>{{ q }}</li>{% endfor %}</ul>
+        {% endif %}
+        <form method="post" action="{{ url_for('job_research_posting_delete', job_role=data.job_role, idx=loop.index0) }}" style="margin-top:8px;">
+          <button type="button" class="button-secondary" style="padding:2px 10px; font-size:13px;" onclick="confirmDelete(this, '한번 더 누르면 삭제돼요')">삭제</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <hr class="section-divider">
+  <h2 style="font-size:18px;">직무기술서</h2>
+  {% if description_error %}
+    <p class="ai-error">{{ description_error }}</p>
+  {% endif %}
+
+  {% if data.job_description %}
+    <div class="card">
+      <span class="category">비전</span>
+      <p>{{ data.job_description.vision }}</p>
+    </div>
+    {% for d in data.job_description.duties %}
+      <div class="card">
+        <span class="category">{{ d.task }}</span>
+        <ul>{% for s in d.subtasks %}<li>{{ s }}</li>{% endfor %}</ul>
+      </div>
+    {% endfor %}
+    <div class="card">
+      <span class="category">핵심 역량 (K·S·A)</span>
+      <p><strong>지식:</strong> {{ data.job_description.competencies.knowledge | join(', ') }}</p>
+      <p><strong>기술:</strong> {{ data.job_description.competencies.skill | join(', ') }}</p>
+      <p><strong>태도:</strong> {{ data.job_description.competencies.attitude | join(', ') }}</p>
+    </div>
+    <form method="post" action="{{ url_for('job_research_description', job_role=data.job_role) }}">
+      <button type="submit" class="button-secondary">다시 만들기</button>
+    </form>
+  {% else %}
+    <p style="color:#777; font-size:14px;">인터뷰·공고 기록이 쌓이면, 이를 종합해 비전·업무·핵심역량(K·S·A)을 한 페이지로 정리해줘요.</p>
+    <form method="post" action="{{ url_for('job_research_description', job_role=data.job_role) }}">
+      <button type="submit">직무기술서 만들기</button>
+    </form>
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('job_research_index') }}">← 직무 리서치 목록으로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+  <script src="{{ url_for('static', filename='confirm.js') }}"></script>
+</body>
+</html>

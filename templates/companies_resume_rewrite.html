@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.company }} 이력서 재작성</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ data.company }} — 이력서 성과 중심 재작성</h1>
+  <p style="color:#777; font-size:14px;">나열형 문장을 붙여넣으면 숫자 기반 성과 문장으로 재작성해줘요. 숫자는 아래 "알고 있는 숫자"에 적은 것만 반영하고, 없으면 지어내지 않고 질문으로 남겨요.</p>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="resume_text">기존 이력서 문장</label>
+    <textarea id="resume_text" name="resume_text" style="min-height:160px;" placeholder="예: 매출 관리 업무를 담당했습니다.">{{ resume_text }}</textarea>
+
+    <label for="known_numbers">알고 있는 숫자 (있으면 적어주세요, 없으면 비워두세요)</label>
+    <textarea id="known_numbers" name="known_numbers" placeholder="예: 3개월간 매출 12% 증가, 처리 건수 월 200건">{{ known_numbers }}</textarea>
+
+    <button type="submit">재작성하기</button>
+  </form>
+  <a class="back-link" href="{{ url_for('companies_detail', name=data.company) }}">← {{ data.company }} 분석 결과로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시장 적합성 진단</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ company }} {{ qnum }}번 — 시장 적합성 진단</h1>
+  <p style="color:#777; font-size:14px;">이 직무의 채용공고 몇 건을 붙여넣으면(직무 리서치에 기록해둔 공고를 복사해와도 좋아요), 그 요건 대비 초안을 진단해줘요. 비워두면 참고 자료 없이 일반적인 관점으로만 진단해요.</p>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="reference_postings">참고 채용공고 자료 (선택)</label>
+    <textarea id="reference_postings" name="reference_postings" style="min-height:200px;">{{ reference_postings }}</textarea>
+    <button type="submit">진단하기</button>
+  </form>
+  <a class="back-link" href="{{ url_for('essay_detail', company=company, qnum=qnum) }}">← 자소서로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

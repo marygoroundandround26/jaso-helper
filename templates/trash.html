@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>휴지통</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>휴지통</h1>
+  <p style="color:#777; font-size:14px;">삭제한 경험이 여기 보관돼요. 복구하면 목록으로 다시 돌아가고, 영구 삭제하면 완전히 사라져요.</p>
+
+  {% if trash|length == 0 %}
+    <div class="empty">휴지통이 비어있어요.</div>
+  {% else %}
+    {% for exp in trash %}
+      <div class="card">
+        <span class="category">{{ exp.category }}</span>
+        {% if exp.org_type or exp.org_name %}
+          <div class="org-line">{{ exp.org_type }}{% if exp.org_type and exp.org_name %} · {% endif %}{{ exp.org_name }}</div>
+        {% endif %}
+        <h3>{{ exp.title }}</h3>
+        <div class="period">{{ exp.period }}</div>
+        <p style="color:#999; font-size:12px;">삭제 시각: {{ exp.deleted_at }}</p>
+        <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+          <form method="post" action="{{ url_for('restore_experience', exp_id=exp.id) }}" style="margin:0;">
+            <button type="submit">복구하기</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_experience_forever', exp_id=exp.id) }}" style="margin:0;">
+            <button type="button" class="button-secondary" onclick="confirmDelete(this, '한번 더 누르면 영구 삭제돼요')">영구 삭제</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('index') }}">← 경험 데이터베이스로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+  <script src="{{ url_for('static', filename='confirm.js') }}"></script>
+</body>
+</html>

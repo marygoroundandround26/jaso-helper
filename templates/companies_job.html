@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.company }} 직무 분석</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ data.company }} — 직무 분석</h1>
+  <p style="color:#777; font-size:14px;">채용공고 원문이나 직무 관련 자료를 붙여넣으면 자격요건/우대사항/표준 역량을 정리해줘요.</p>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="job_notes">참고 자료 (채용공고 원문, 직무 소개 등)</label>
+    <textarea id="job_notes" name="job_notes" style="min-height:200px;" placeholder="채용공고의 담당업무/자격요건/우대사항을 붙여넣어주세요.">{{ job_notes }}</textarea>
+    <button type="submit">분석하기</button>
+  </form>
+  <a class="back-link" href="{{ url_for('companies_detail', name=data.company) }}">← {{ data.company }} 분석 결과로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

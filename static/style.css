@@ -1,0 +1,218 @@
+:root {
+  --cream: #F3F0EE;
+  --lifted: #FCFBFA;
+  --white: #FFFFFF;
+  --ink: #141413;
+  --charcoal: #262627;
+  --slate: #696969;
+  --orange: #CF4500;
+  --light-orange: #F37338;
+  --ghost: #E8E2DA;
+  --dust: #D1CDC7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+h1 {
+  font-size: 22px;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.button,
+a.button {
+  display: inline-block;
+  background: var(--orange);
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.button:hover,
+a.button:hover {
+  background: var(--light-orange);
+}
+
+.empty {
+  color: var(--slate);
+  padding: 40px 0;
+  text-align: center;
+  border: 1px dashed var(--dust);
+  border-radius: 8px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--ghost);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card .category {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--orange);
+  background: var(--ghost);
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+
+.card .org-line {
+  font-size: 13px;
+  color: var(--charcoal);
+  font-weight: bold;
+  margin-top: 2px;
+}
+
+.card h3 {
+  margin: 4px 0;
+  font-size: 17px;
+}
+
+.card .period {
+  color: var(--slate);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.card .tags span {
+  display: inline-block;
+  font-size: 12px;
+  background: var(--cream);
+  border: 1px solid var(--dust);
+  border-radius: 10px;
+  padding: 2px 10px;
+  margin-right: 6px;
+}
+
+form label {
+  display: block;
+  margin-top: 14px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+form input[type="text"],
+form select,
+form textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--ghost);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--ink);
+}
+
+form input[type="text"]:focus,
+form select:focus,
+form textarea:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+form input[type="file"] {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+form textarea {
+  min-height: 70px;
+}
+
+form button {
+  margin-top: 20px;
+  background: var(--orange);
+  color: var(--white);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+form button:hover {
+  background: var(--light-orange);
+}
+
+form button.button-secondary {
+  background: var(--white);
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+form button.button-secondary:hover {
+  background: var(--cream);
+}
+
+.checkbox-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--white);
+  border: 1px solid var(--dust);
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: normal;
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.checkbox-pill input {
+  margin: 0;
+}
+
+.ai-error {
+  color: #c0392b;
+  font-size: 13px;
+  background: #fdecea;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--ghost);
+  margin: 28px 0 16px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--slate);
+  font-size: 14px;
+}

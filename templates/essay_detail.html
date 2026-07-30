@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ company }} 자소서 {{ qnum }}번</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .essay-body { white-space: pre-wrap; background: white; border: 1px solid #e2e2e2; border-radius: 8px; padding: 20px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <h1>{{ company }} — 자소서 {{ qnum }}번</h1>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+    <form method="post" action="{{ url_for('essay_critique', company=company, qnum=qnum) }}">
+      <button type="submit" class="button-secondary">첨삭해줘</button>
+    </form>
+    <form method="post" action="{{ url_for('essay_quantify', company=company, qnum=qnum) }}">
+      <button type="submit" class="button-secondary">수치화해줘</button>
+    </form>
+    <a class="button-secondary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;" href="{{ url_for('essay_diagnose', company=company, qnum=qnum) }}">시장 적합성 진단</a>
+    <form method="post" action="{{ url_for('essay_interview_script', company=company, qnum=qnum) }}">
+      <button type="submit" class="button-secondary">예상 면접질문 스크립트</button>
+    </form>
+    <form method="post" action="{{ url_for('essay_interview_start', company=company, qnum=qnum) }}">
+      <button type="submit" class="button-secondary">실전 모의면접 시작</button>
+    </form>
+  </div>
+
+  <div class="essay-body">{{ content }}</div>
+
+  <a class="back-link" href="{{ url_for('companies_detail', name=company) }}">← {{ company }} 분석 결과로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

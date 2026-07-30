@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ '경험 수정' if edit_id else '경험 추가' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ '경험 수정' if edit_id else '경험 추가' }}</h1>
+  <form method="post" action="{{ url_for('edit_experience', exp_id=edit_id) if edit_id else url_for('add') }}">
+    <label for="category">카테고리</label>
+    <select id="category" name="category" required>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if values.get('category') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="org_type">활동 유형</label>
+    <select id="org_type" name="org_type" required onchange="toggleCustom(this, 'org_type_custom_wrap')">
+      {% for t in org_types %}
+        <option value="{{ t }}" {% if values.get('org_type') == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <div id="org_type_custom_wrap" style="display: {{ 'block' if values.get('org_type') == '기타' else 'none' }};">
+      <label for="org_type_custom">활동 유형 직접입력</label>
+      <input type="text" id="org_type_custom" name="org_type_custom" placeholder="예: 봉사단체" value="{{ values.get('org_type_custom', '') }}">
+    </div>
+
+    <label for="org_name">활동 기관명</label>
+    <input type="text" id="org_name" name="org_name" placeholder="예: 홍보부, OO학회, (주)베스텔라랩" required value="{{ values.get('org_name', '') }}">
+
+    <label for="title">이 활동에서 한 일 (한 줄 요약)</label>
+    <input type="text" id="title" name="title" placeholder="예: 홍보부 인원 유치 및 참여율 상승" required value="{{ values.get('title', '') }}">
+
+    <label for="period">기간</label>
+    <input type="text" id="period" name="period" placeholder="예: 2023.04 ~ 2023.08" value="{{ values.get('period', '') }}">
+
+    <label for="field_select">업종/분야</label>
+    <select id="field_select" name="field_select" onchange="toggleCustom(this, 'field_custom_wrap')">
+      {% for f in field_options %}
+        <option value="{{ f }}" {% if values.get('field_select') == f %}selected{% endif %}>{{ f }}</option>
+      {% endfor %}
+    </select>
+    <div id="field_custom_wrap" style="display: {{ 'block' if values.get('field_select') == '기타' else 'none' }};">
+      <label for="field_custom">업종/분야 직접입력</label>
+      <input type="text" id="field_custom" name="field_custom" placeholder="예: 헬스케어" value="{{ values.get('field_custom', '') }}">
+    </div>
+
+    <label for="position">직위/직급</label>
+    <input type="text" id="position" name="position" placeholder="예: 팀장" value="{{ values.get('position', '') }}">
+
+    <label>강조 역량 (핵심 키워드) — 해당하는 것을 모두 선택하세요</label>
+    <div class="checkbox-grid">
+      {% for t in tag_options %}
+        <label class="checkbox-pill">
+          <input type="checkbox" name="tag_options" value="{{ t }}" {% if t in values.get('selected_tags', []) %}checked{% endif %}>
+          {{ t }}
+        </label>
+      {% endfor %}
+    </div>
+    <label for="tags_custom">기타 역량 (목록에 없으면 직접 입력, 쉼표로 구분)</label>
+    <input type="text" id="tags_custom" name="tags_custom" placeholder="예: 데이터 분석, 꾸준함" value="{{ values.get('tags_custom', '') }}">
+
+    <hr style="margin-top:24px;">
+
+    <label for="raw_notes">참고 자료 (선택) — 이 활동에 대해 아는 대로 편하게 적어주세요 (후기, 보고서, 메모 등)</label>
+    <p style="color:#999; font-size:12px; margin:-2px 0 6px;">잘 풀린 경험만 떠올리지 않아도 돼요 — 힘들었거나 잘 안 풀렸던 경험도 좋은 자소서 소재가 될 수 있어요.</p>
+    <textarea id="raw_notes" name="raw_notes" placeholder="여기에 붙여넣거나 자유롭게 작성하면, 아래 3개 항목의 초안을 AI가 만들어줘요.">{{ values.get('raw_notes', '') }}</textarea>
+    <button type="submit" name="intent" value="draft" class="button-secondary">AI로 초안 만들기</button>
+    {% if values.get('ai_error') %}
+      <p class="ai-error">{{ values.get('ai_error') }}</p>
+    {% endif %}
+    {% if not edit_id %}
+      <p style="color:#999; font-size:12px; margin:6px 0 0;">링크·이미지·PPT 파일을 첨부하고 싶다면, 먼저 저장한 뒤 "수정" 화면에서 추가할 수 있어요.</p>
+    {% endif %}
+
+    <label for="duties">담당/주요 업무</label>
+    <textarea id="duties" name="duties" placeholder="구체적으로 어떤 행동을 했는지 적어주세요">{{ values.get('duties', '') }}</textarea>
+
+    <label for="performance">성과/정량지표 (있으면 작성, 없으면 비워두세요)</label>
+    <textarea id="performance" name="performance">{{ values.get('performance', '') }}</textarea>
+
+    <label for="insight">배운 점/인사이트</label>
+    <textarea id="insight" name="insight">{{ values.get('insight', '') }}</textarea>
+
+    <button type="submit" name="intent" value="save">{{ '수정 완료' if edit_id else '저장' }}</button>
+  </form>
+
+  {% if edit_id %}
+    <hr class="section-divider">
+    <h2 style="font-size:16px;">첨부 자료 (링크·이미지·PPT)</h2>
+    <p style="color:#999; font-size:12px; margin-top:-6px;">여기 추가한 첨부 자료는 "AI로 초안 만들기"를 누를 때 참고 자료로 함께 사용돼요.</p>
+
+    {% if links|length > 0 or attachments|length > 0 %}
+      {% for link in links %}
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 16px;">
+          <a href="{{ link }}" target="_blank" rel="noopener" style="word-break:break-all;">🔗 {{ link }}</a>
+          <form method="post" action="{{ url_for('delete_link', exp_id=edit_id, idx=loop.index0) }}" style="margin:0;">
+            <button type="button" class="button-secondary" style="padding:2px 10px; font-size:13px;" onclick="confirmDelete(this, '한번 더 누르면 삭제돼요')">삭제</button>
+          </form>
+        </div>
+      {% endfor %}
+      {% for a in attachments %}
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 16px;">
+          {% if a.kind == 'image' %}
+            <a href="{{ url_for('serve_attachment', exp_id=edit_id, filename=a.filename) }}" target="_blank" rel="noopener">
+              <img src="{{ url_for('serve_attachment', exp_id=edit_id, filename=a.filename) }}" alt="{{ a.original_name }}" style="max-width:100px; max-height:100px; border-radius:6px; display:block;">
+            </a>
+          {% else %}
+            <a href="{{ url_for('serve_attachment', exp_id=edit_id, filename=a.filename) }}" target="_blank" rel="noopener">📄 {{ a.original_name }}</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('delete_attachment', exp_id=edit_id, filename=a.filename) }}" style="margin:0;">
+            <button type="button" class="button-secondary" style="padding:2px 10px; font-size:13px;" onclick="confirmDelete(this, '한번 더 누르면 삭제돼요')">삭제</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">아직 첨부한 자료가 없어요.</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('add_attachments', exp_id=edit_id) }}" enctype="multipart/form-data" style="margin-top:12px;">
+      <label for="attachment_files">이미지·PPT 파일 추가</label>
+      <input type="file" id="attachment_files" name="attachment_files" accept=".png,.jpg,.jpeg,.gif,.webp,.pptx" multiple>
+      <label for="links_text">참고 링크 추가 (한 줄에 하나씩)</label>
+      <textarea id="links_text" name="links_text" placeholder="https://..."></textarea>
+      <button type="submit" class="button-secondary">추가</button>
+    </form>
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('index') }}">← 목록으로</a>
+
+  <script>
+    function toggleCustom(selectEl, wrapId) {
+      document.getElementById(wrapId).style.display = (selectEl.value === '기타') ? 'block' : 'none';
+    }
+  </script>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+  <script src="{{ url_for('static', filename='confirm.js') }}"></script>
+</body>
+</html>

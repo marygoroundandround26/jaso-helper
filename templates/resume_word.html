@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이력서 워드 만들기</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>이력서 워드 만들기</h1>
+  <p style="color:#777; font-size:14px;">경험 데이터베이스와 (선택한) 자소서를 바탕으로 워드(.docx) 이력서를 자동 생성해요. 다운로드가 바로 시작돼요.</p>
+
+  <form method="post">
+    <label for="name">이름</label>
+    <input type="text" id="name" name="name" value="{{ profile.name }}">
+
+    <label for="email">이메일</label>
+    <input type="text" id="email" name="email" value="{{ profile.email }}">
+
+    <label for="phone">휴대폰</label>
+    <input type="text" id="phone" name="phone" value="{{ profile.phone }}">
+
+    <label for="essay_choice">포함할 자기소개서 (선택)</label>
+    <select id="essay_choice" name="essay_choice">
+      <option value="">포함 안 함</option>
+      {% for opt in essay_options %}
+        <option value="{{ opt }}">{{ opt.replace('|', ' — ') }}번</option>
+      {% endfor %}
+    </select>
+
+    <p style="color:#777; font-size:13px;">경험 {{ experiences|length }}건이 자동으로 포함돼요.</p>
+
+    <button type="submit">워드 이력서 만들고 다운로드</button>
+  </form>
+  <a class="back-link" href="{{ url_for('index') }}">← 경험 데이터베이스로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

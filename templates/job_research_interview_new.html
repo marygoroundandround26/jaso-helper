@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인터뷰 기록 추가</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ data.job_role }} — 인터뷰 기록 추가</h1>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="company">회사명</label>
+    <input type="text" id="company" name="company" placeholder="예: GS리테일" required>
+
+    <label for="department">부서명</label>
+    <input type="text" id="department" name="department" placeholder="예: MD팀">
+
+    <label for="source">출처(링크 등)</label>
+    <input type="text" id="source" name="source" placeholder="예: 잡코리아 직무인터뷰 링크">
+
+    <label for="task_keywords">하는 업무 키워드 (쉼표로 구분)</label>
+    <input type="text" id="task_keywords" name="task_keywords" placeholder="예: 상품 기획, 매출 분석, 협력업체 미팅">
+
+    <label for="competency_keywords">필요 역량 키워드 (쉼표로 구분)</label>
+    <input type="text" id="competency_keywords" name="competency_keywords" placeholder="예: 커뮤니케이션, 트렌드 감각">
+
+    <label for="notes">비고 (꿀팁, 몰랐던 점 등)</label>
+    <textarea id="notes" name="notes"></textarea>
+
+    <button type="submit">저장하기</button>
+  </form>
+  <a class="back-link" href="{{ url_for('job_research_detail', job_role=data.job_role) }}">← {{ data.job_role }}로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

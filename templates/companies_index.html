@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>기업 분석</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="top-bar">
+    <h1>기업 분석</h1>
+    <a class="button" href="{{ url_for('companies_new') }}">+ 기업 분석하기</a>
+  </div>
+
+  {% if names|length == 0 %}
+    <div class="empty">
+      아직 분석한 기업이 없어요.<br>
+      "+ 기업 분석하기" 버튼을 눌러 첫 기업을 분석해보세요.
+    </div>
+  {% else %}
+    {% for name in names %}
+      <div class="card">
+        <h3><a href="{{ url_for('companies_detail', name=name) }}">{{ name }}</a></h3>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('index') }}">← 경험 데이터베이스로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

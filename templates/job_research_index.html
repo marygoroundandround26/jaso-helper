@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>직무 리서치</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="top-bar">
+    <h1>직무 리서치</h1>
+    <a class="button" href="{{ url_for('job_research_new') }}">+ 관심 직무 추가</a>
+  </div>
+
+  {% if roles|length == 0 %}
+    <div class="empty">
+      아직 등록한 관심 직무가 없어요.<br>
+      "+ 관심 직무 추가" 버튼을 눌러 시작해보세요.
+    </div>
+  {% else %}
+    {% for role in roles %}
+      <div class="card">
+        <h3><a href="{{ url_for('job_research_detail', job_role=role) }}">{{ role }}</a></h3>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('index') }}">← 경험 데이터베이스로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

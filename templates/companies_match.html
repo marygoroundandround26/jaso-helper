@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.company }} 매칭 엔진</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>{{ data.company }} — 경험 매칭</h1>
+  <p style="color:#777; font-size:14px;">경험을 골라 "STAR로 재구성"을 누르면, 이 기업 맥락에 맞춰 상황·과제·행동·결과·인사이트로 재구성해줘요.</p>
+  <p style="color:#999; font-size:12px;">이 결과는 제안일 뿐이에요 — 억지로 끼워맞춘 것 같으면 자유롭게 고치거나 무시해도 괜찮아요.</p>
+
+  {% if error %}
+    <p class="ai-error">{{ error }}</p>
+  {% endif %}
+
+  {% if experiences|length == 0 %}
+    <div class="empty">경험이 없어요. 먼저 경험을 추가해주세요.</div>
+  {% endif %}
+
+  {% for exp in experiences %}
+    <div class="card">
+      <span class="category">{{ exp.category }}</span>
+      <h3>{{ exp.title }}</h3>
+      <div class="period">{{ exp.period }}</div>
+      <form method="post" style="margin-top:8px;">
+        <input type="hidden" name="exp_id" value="{{ exp.id }}">
+        <button type="submit">STAR로 재구성</button>
+      </form>
+
+      {% if matched_id == exp.id %}
+        <div style="margin-top:12px; border-top:1px dashed #ccc; padding-top:12px;">
+          <p><strong>Situation:</strong> {{ exp.situation }}</p>
+          <p><strong>Task:</strong> {{ exp.task }}</p>
+          <p><strong>Action:</strong> {{ exp.action }}</p>
+          <p><strong>Result:</strong> {{ exp.result }}</p>
+          <p><strong>Insight:</strong> {{ exp.insight }}</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <a class="back-link" href="{{ url_for('companies_detail', name=data.company) }}">← {{ data.company }} 분석 결과로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>실전 모의면접</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>실전 모의면접 — {{ interview.company }}</h1>
+
+  {% for i in range(interview.user_answers|length) %}
+    <div class="card">
+      <span class="category">Q{{ i + 1 }}</span>
+      <h3>{{ interview.questions[i].question }}</h3>
+      <p><strong>내 답변:</strong> {{ interview.user_answers[i] }}</p>
+      <p><strong>피드백:</strong> {{ interview.feedbacks[i] }}</p>
+    </div>
+  {% endfor %}
+
+  {% if interview.index < interview.questions|length %}
+    <div class="card">
+      <span class="category">Q{{ interview.index + 1 }} / {{ interview.questions|length }}</span>
+      <h3>{{ interview.questions[interview.index].question }}</h3>
+      <form method="post">
+        <label for="user_answer">답변</label>
+        <textarea id="user_answer" name="user_answer" style="min-height:120px;"></textarea>
+        <button type="submit">답변 제출</button>
+      </form>
+    </div>
+  {% elif interview.summary %}
+    <div class="card">
+      <span class="category">종합 총평</span>
+      <p>{{ interview.summary }}</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>모든 질문에 답변했어요.</p>
+      <form method="post">
+        <input type="hidden" name="action" value="finish">
+        <button type="submit">종합 총평 보기</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('essay_detail', company=interview.company, qnum=interview.qnum) }}">← 자소서로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>
