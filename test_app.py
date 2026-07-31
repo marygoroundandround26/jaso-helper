@@ -421,6 +421,11 @@ class TestRoutes(TempDataMixin, unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("아직 기록된 경험이 없어요".encode("utf-8"), resp.data)
 
+    def test_showcase_page_is_served(self):
+        resp = self.client.get("/showcase")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("페이스메이커".encode("utf-8"), resp.data)
+
     def test_add_get_shows_form(self):
         resp = self.client.get("/add")
         self.assertEqual(resp.status_code, 200)

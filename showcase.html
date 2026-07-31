@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이스메이커 — 프로젝트 쇼케이스</title>
+<style>
+  :root {
+    --cream: #F3F0EE;
+    --lifted: #FCFBFA;
+    --white: #FFFFFF;
+    --ink: #141413;
+    --charcoal: #262627;
+    --slate: #696969;
+    --orange: #CF4500;
+    --light-orange: #F37338;
+    --ghost: #E8E2DA;
+    --dust: #D1CDC7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--ghost); }
+
+  .hero { padding: 96px 0 72px; text-align: center; }
+  .hero .kicker {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--orange); background: var(--ghost); padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
+  }
+  .hero h1 { font-size: 40px; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .hero .tagline { font-size: 18px; color: var(--charcoal); max-width: 560px; margin: 0 auto 32px; }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 13px 26px; border-radius: 8px; font-size: 15px; font-weight: 600;
+    text-decoration: none; transition: transform 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--orange); color: var(--white); }
+  .btn-primary:hover { background: var(--light-orange); }
+  .btn-secondary { background: var(--white); color: var(--ink); border: 1px solid var(--dust); }
+
+  h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .section-sub { color: var(--slate); font-size: 15px; margin: 0 0 32px; }
+
+  .card {
+    background: var(--white); border: 1px solid var(--ghost); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; color: var(--charcoal); font-size: 14.5px; }
+  .card .label {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--orange); background: var(--ghost); border-radius: 4px; padding: 3px 8px; margin-bottom: 10px;
+  }
+
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .persona-grid { grid-template-columns: 1fr; } }
+
+  .demo-box {
+    background: var(--white); border: 1px solid var(--ghost); border-radius: 14px;
+    padding: 32px; text-align: center;
+  }
+  .demo-box .url {
+    display: inline-block; font-family: monospace; font-size: 15px; background: var(--cream);
+    border-radius: 6px; padding: 8px 14px; margin: 14px 0 20px; color: var(--ink);
+  }
+  .note { font-size: 13px; color: var(--slate); margin-top: 16px; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
+  .compare .col { background: var(--white); border-radius: 12px; padding: 24px; border: 1px solid var(--ghost); }
+  .compare .col.week2 { border-color: var(--orange); }
+  .compare h3 { margin-top: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate); }
+  .compare .col.week2 h3 { color: var(--orange); }
+  .compare ul { padding-left: 18px; margin: 0; font-size: 14.5px; }
+  .compare li { margin-bottom: 10px; }
+  .arrow-row { text-align: center; font-size: 22px; color: var(--orange); margin: -6px 0 20px; }
+
+  .lesson { border-left: 3px solid var(--orange); padding-left: 18px; margin-bottom: 28px; }
+  .lesson .tag { font-size: 12px; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 0.04em; }
+  .lesson h3 { margin: 4px 0 8px; font-size: 17px; }
+  .lesson p { margin: 0 0 6px; font-size: 14.5px; color: var(--charcoal); }
+  .lesson .learned { font-size: 14px; color: var(--ink); font-weight: 600; }
+
+  footer { padding: 48px 0 72px; text-align: center; color: var(--slate); font-size: 13px; }
+  footer a { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">CODESQUAD · 2주 캡스톤 프로젝트</span>
+    <h1>페이스메이커</h1>
+    <p class="tagline">자소서를 대신 써주는 도구가 아니라, 취준 과정을 같이 뛰며 페이스를 조절해주는 개인용 동행 도구</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://jaso-helper.vercel.app" target="_blank" rel="noopener">🚀 지금 체험해보기</a>
+      <a class="btn btn-secondary" href="https://github.com/marygoroundandround26/jaso-helper" target="_blank" rel="noopener">코드 보기</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>왜 만들었나</h2>
+    <p class="section-sub">"쓸 경험이 없다"는 막막함은 사실 경험이 없어서가 아니었다</p>
+    <div class="card">
+      <span class="label">문제의식</span>
+      <p>기업마다 인재상·사업 방향·현재 이슈가 다른데, 이를 파악하지 않은 자소서는 형식적인 내용에 그친다. 그런데 정작 발목을 잡는 건 "기업 분석"이 아니라, 그보다 훨씬 앞단인 <strong>"내 경험을 평소에 정리해두지 않아서 매번 기억을 되짚느라 지치는 것"</strong>이었다. 실제 사용자 인터뷰로 이걸 확인하고 나서야 진짜 문제가 보였다.</p>
+    </div>
+    <h2 style="margin-top:40px;">누구에게 쓸모있나</h2>
+    <div class="persona-grid">
+      <div class="card"><h3>직접 쓰지만 정리가 안 되는 사람</h3><p>초안은 스스로 쓰는데, 경험을 기록해두지 않아서 매번 기억을 되짚느라 지친다.</p></div>
+      <div class="card"><h3>마감 임박형</h3><p>자소서를 평소에 준비하지 않고, 마감이 닥쳐야 몰아서 쓴다.</p></div>
+      <div class="card"><h3>스킬 이전 실패형</h3><p>콘텐츠 편집·일정 관리 등 다른 영역엔 정리력이 있지만, 그 능력을 자기 경험 서술엔 적용해본 적이 없다.</p></div>
+      <div class="card"><h3>자동화 신뢰 문제가 있는 사람</h3><p>AI/자동 매칭에 관심은 있지만 "형식적으로 끼워맞춘 것처럼 보일까봐" 망설인다.</p></div>
+    </div>
+    <h2 style="margin-top:40px;">어떤 경우에 쓰나</h2>
+    <div class="card">
+      <span class="label">상시</span>
+      <p>일상 속 경험(힘들었거나 잘 안 풀린 경험도 좋은 소재)을 짧게 기록하고 분류해 누적한다.</p>
+    </div>
+    <div class="card">
+      <span class="label">집중</span>
+      <p>채용공고를 확인한 시점 — 기업 분석 → 관련 경험 검색 → STAR 재구성 → 매칭 → 자소서 초안(AI 생성 또는 직접 쓴 초안 다듬기) → 첨삭 → 시장 적합성 진단 → 면접 준비까지 이어서 진행한다.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>지금 바로 체험해보세요</h2>
+    <p class="section-sub">실제로 배포까지 완료했습니다</p>
+    <div class="demo-box">
+      <div>가상의 체험용 데이터가 미리 채워져 있어요 — 화면 구조와 흐름을 그대로 둘러볼 수 있습니다.</div>
+      <div class="url">https://jaso-helper.vercel.app</div>
+      <div><a class="btn btn-primary" href="https://jaso-helper.vercel.app" target="_blank" rel="noopener">체험하러 가기 →</a></div>
+      <p class="note">※ 개인 API 키 노출/비용 문제로, 체험 환경에서는 AI 생성 기능(자소서 초안, 기업분석 등)이 꺼져 있어요. 나머지 화면과 "직접 쓴 초안 붙여넣기" 같은 비-AI 기능은 그대로 동작합니다. 실제 사용자 데이터는 이 배포본에 전혀 포함되어 있지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>1주차 → 2주차, 무엇이 바뀌었나</h2>
+    <p class="section-sub">기능을 다 만든 뒤에야 진짜 문제가 보였다</p>
+    <div class="compare">
+      <div class="col">
+        <h3>1주차</h3>
+        <ul>
+          <li>경험 입력이 "제목" 자유 서술 한 칸 + 업종/역량도 자유 텍스트</li>
+          <li>기업·직무 분석을 실시간 웹 검색으로 자동 수집할 계획</li>
+          <li>자소서 초안은 <strong>AI가 처음부터 다 써준다</strong>고 가정하고 설계</li>
+          <li>이력서 산출물은 PPT</li>
+          <li>기능은 다 동작하지만, 색상·디자인은 임시 파란색 그대로</li>
+        </ul>
+      </div>
+      <div class="col week2">
+        <h3>2주차</h3>
+        <ul>
+          <li>활동유형 + 기관명 + 한줄요약으로 분리, 업종/역량은 선택형 드롭다운으로 전환 (실제 써보니 자유서술은 알아보기 어려웠음)</li>
+          <li>Gemini 검색 그라운딩이 무료 등급에서 429로 막힘 → "참고자료 붙여넣기" 방식으로 전면 전환</li>
+          <li>실사용자 리서치 결과 <strong>"AI 통째위임" 가정이 완전히 기각</strong> → "직접 쓴 초안 붙여넣고 다듬기" 경로를 AI 초안 생성과 동등한 기능으로 추가</li>
+          <li>이력서를 Word(.docx)로 재변경, 경험에 링크·이미지·PPT 첨부 기능 추가</li>
+          <li>경험 수정/삭제/휴지통 추가, 디자인 시스템(크림/오렌지) 적용, 실제 배포까지 완료</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>시행착오와 배운 점</h2>
+    <p class="section-sub">막히고 나서야 알게 된 것들</p>
+
+    <div class="lesson">
+      <span class="tag">가정의 실패</span>
+      <h3>"AI가 자소서를 통째로 써줄 것"이라는 최초 가정이 틀렸다</h3>
+      <p>실제 사용자 인터뷰 결과, 조사 대상 전원이 초안을 직접 쓰고 AI는 다듬기·첨삭에만 썼다. 원래 계획과 정반대 결과였다.</p>
+      <p class="learned">배운 점: 기능을 다 만들고 나서 검증하지 말고, 핵심 가정일수록 더 빨리 사람에게 확인해야 한다.</p>
+    </div>
+
+    <div class="lesson">
+      <span class="tag">API 제약</span>
+      <h3>구글 검색 그라운딩이 무료 등급에서 곧바로 막혔다</h3>
+      <p>기업·직무 분석에 실시간 웹 검색을 쓰려 했으나, 호출 즉시 429(할당량 초과)가 떴다. 참고 자료를 사용자가 직접 붙여넣는 방식으로 바꿨다.</p>
+      <p class="learned">배운 점: 오히려 이 제약 덕분에 "AI가 근거 없이 지어내지 않는다"는 핵심 원칙과 더 잘 맞아떨어지는 구조가 됐다.</p>
+    </div>
+
+    <div class="lesson">
+      <span class="tag">숨은 버그</span>
+      <h3>삭제 버튼을 눌러도 실제로는 삭제가 안 됐다</h3>
+      <p>브라우저 네이티브 확인창(<code>confirm()</code>)에 의존했는데, 특정 환경에서 이 확인창 자체가 항상 취소로 처리되는 문제가 있었다. 자동화 테스트로는 못 잡고, 실제로 클릭해보고 나서야 발견했다.</p>
+      <p class="learned">배운 점: 단위 테스트만으로는 부족하다 — 실제 화면을 사람처럼 눌러보는 테스트가 꼭 필요하다. 확인창 없이 "한 번 더 누르면 삭제돼요" 2단계 확인 방식으로 교체했다.</p>
+    </div>
+
+    <div class="lesson">
+      <span class="tag">모바일 사각지대</span>
+      <h3>화면에 뷰포트 설정이 아예 빠져 있었다</h3>
+      <p>모든 화면에 <code>&lt;meta name="viewport"&gt;</code>가 없어서, 실제 스마트폰에서는 데스크톱 폭으로 그려진 뒤 축소되어 글씨가 작게 보였다.</p>
+      <p class="learned">배운 점: 데스크톱 브라우저로만 계속 확인하면 절대 못 잡는 문제다. 다른 화면 크기로 직접 확인하는 습관이 필요하다.</p>
+    </div>
+
+    <div class="lesson">
+      <span class="tag">배포 현실</span>
+      <h3>로컬 파일 저장 방식은 배포 환경에서 그대로 못 쓴다</h3>
+      <p>Vercel 같은 서버리스 배포 환경은 코드가 담긴 폴더가 읽기 전용이라, 지금까지 쓰던 "그냥 폴더에 JSON 파일로 저장"하는 방식이 그대로 통하지 않았다.</p>
+      <p class="learned">배운 점: 배포 환경인지 아닌지에 따라 데이터 저장 경로를 분기하고, 개인 데이터 대신 체험용 가상 데이터를 자동으로 채워 넣는 로직이 필요했다.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    페이스메이커 · CodeSquad 2주 캡스톤 프로젝트 ·
+    <a href="https://jaso-helper.vercel.app" target="_blank" rel="noopener">체험하기</a> ·
+    <a href="https://github.com/marygoroundandround26/jaso-helper" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

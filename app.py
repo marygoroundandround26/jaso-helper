@@ -604,6 +604,11 @@ def index():
     return render_template("index.html", experiences=experiences)
 
 
+@app.route("/showcase")
+def showcase():
+    return send_file(BASE_DIR / "showcase.html")
+
+
 @app.route("/companies")
 def companies_index():
     names = list_companies()
