@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.company }} 분석 결과</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="top-bar">
+    <h1>{{ data.company }}</h1>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <a class="button" href="{{ url_for('companies_job', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 직무 분석</a>
+      <a class="button" href="{{ url_for('companies_match', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 경험 매칭</a>
+      <a class="button" href="{{ url_for('companies_essay_new', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 자소서 초안</a>
+      <a class="button" href="{{ url_for('companies_keyword_gap', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 키워드 갭 분석</a>
+      <a class="button" href="{{ url_for('companies_resume_rewrite', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 이력서 재작성</a>
+      <a class="button" href="{{ url_for('applications', company=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 마감 넣기</a>
+      <a class="button" href="{{ url_for('companies_new') }}">+ 다른 기업 분석</a>
+    </div>
+  </div>
+
+  {% if data.direction is defined %}
+  <div class="card">
+    <span class="category">방향성</span>
+    <p>{{ data.direction }}</p>
+  </div>
+  <div class="card">
+    <span class="category">최근 이슈</span>
+    <p>{{ data.recent_issues }}</p>
+  </div>
+  <div class="card">
+    <span class="category">글로벌 시장</span>
+    <p>{{ data.global_market }}</p>
+  </div>
+  <div class="card">
+    <span class="category">분석 레포트</span>
+    <p>{{ data.analysis_report }}</p>
+  </div>
+  {% else %}
+    <p class="lead">아직 기업 분석을 하지 않았어요. 직접 쓴 초안은 "+ 자소서 초안"에서 바로 넣을 수 있어요.</p>
+  {% endif %}
+
+  {% if data.sources %}
+    <div class="card">
+      <span class="category">출처</span>
+      <div class="tags">
+        {% for s in data.sources %}<span>{{ s }}</span>{% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if data.required_skills is defined %}
+    <hr class="section-divider">
+    <h2 style="font-size:18px;">직무 분석</h2>
+    <div class="card">
+      <span class="category">자격요건 키워드</span>
+      <div class="tags">{% for s in data.required_skills %}<span>{{ s }}</span>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <span class="category">우대사항 키워드</span>
+      <div class="tags">{% for s in data.preferred_skills %}<span>{{ s }}</span>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <span class="category">표준 역량(NCS)</span>
+      <div class="tags">{% for s in data.ncs_competencies %}<span>{{ s }}</span>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <span class="category">재직자 평판</span>
+      <p>{{ data.employee_sentiment }}</p>
+    </div>
+  {% endif %}
+
+  {% if data.keyword_gap is defined %}
+    <hr class="section-divider">
+    <h2 style="font-size:18px;">채용공고 키워드 갭 분석</h2>
+    {% for kw in data.keyword_gap.keywords %}
+      <div class="card">
+        <span class="category">{{ kw.category }}</span>
+        <h3>{{ kw.keyword }}</h3>
+        <p>{{ kw.reason }}</p>
+      </div>
+    {% endfor %}
+    <div class="card">
+      <span class="category">이력서 대조</span>
+      {% for m in data.keyword_gap.resume_match %}
+        <p><strong>{{ m.keyword }}</strong> ({{ m.status }}) — {{ m.description }}</p>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <span class="category">종합 피드백</span>
+      <p><strong>가장 부족한 점:</strong> {{ data.keyword_gap.summary.weaknesses | join(', ') }}</p>
+      <p><strong>표현만 고치면 되는 것:</strong> {{ data.keyword_gap.summary.fixable_by_wording | join(', ') }}</p>
+      <p><strong>실제 경험이 더 필요한 것:</strong> {{ data.keyword_gap.summary.need_more_experience | join(', ') }}</p>
+    </div>
+  {% endif %}
+
+  {% if data.resume_rewrite is defined %}
+    <hr class="section-divider">
+    <h2 style="font-size:18px;">이력서 재작성</h2>
+    {% for r in data.resume_rewrite.rewrites %}
+      <div class="card">
+        <p style="color:#999; text-decoration:line-through;">{{ r.before }}</p>
+        <p><strong>{{ r.after }}</strong></p>
+      </div>
+    {% endfor %}
+    {% if data.resume_rewrite.questions %}
+      <div class="card">
+        <span class="category">숫자 확인이 필요해요</span>
+        <ul>
+          {% for q in data.resume_rewrite.questions %}<li>{{ q }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if essays|length > 0 %}
+    <hr class="section-divider">
+    <h2 style="font-size:18px;">자소서 초안</h2>
+    {% for n in essays %}
+      <div class="card">
+        <h3><a href="{{ url_for('essay_detail', company=data.company, qnum=n) }}">{{ n }}번 문항</a></h3>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <a class="back-link" href="{{ url_for('companies_index') }}">← 기업 목록으로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
+  </footer>
+</body>
+</html>
