@@ -9,6 +9,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
+from urllib.parse import unquote
+
 from flask import Flask, g, jsonify, redirect, render_template, request, send_file, send_from_directory, url_for
 from markupsafe import Markup, escape
 
@@ -1618,6 +1620,14 @@ def seed_demo_data_if_empty():
         {**item, "deadline": (today + timedelta(days=item["in_days"])).isoformat()}
         for item in demo_data.APPLICATIONS
     ])
+
+
+@app.url_value_preprocessor
+def decode_path_values(endpoint, values):
+    """배포 환경(Vercel)은 한글 주소를 %EC.. 형태 그대로 넘겨서, 여기서 한 번 풀어준다."""
+    for key, value in (values or {}).items():
+        if isinstance(value, str) and "%" in value:
+            values[key] = unquote(value)
 
 
 @app.before_request
