@@ -6,7 +6,12 @@
   <title>{{ company }} 자소서 {{ qnum }}번</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
-    .essay-body { white-space: pre-wrap; background: white; border: 1px solid #e2e2e2; border-radius: 8px; padding: 20px; line-height: 1.7; }
+    .essay-body { background: white; border: 1px solid #e2e2e2; border-radius: 8px; padding: 20px; line-height: 1.7; overflow-wrap: anywhere; }
+    .essay-body h2 { font-size: 16px; color: var(--orange); margin: 26px 0 8px; }
+    .essay-body h2:first-child { margin-top: 0; }
+    .essay-body p { margin: 0 0 8px; }
+    .essay-body p.sub { padding-left: 16px; }
+    .essay-body p.note { font-size: 13px; color: var(--slate); background: var(--cream); border-radius: 6px; padding: 8px 10px; }
   </style>
 </head>
 <body>
@@ -16,27 +21,60 @@
     <p class="ai-error">{{ error }}</p>
   {% endif %}
 
+  {% if pace %}
+    <p class="pace-line {{ pace.state }}"><span class="dday">{{ pace.label }}</span> <span data-pace-message>{{ pace.message }}</span> <a href="{{ url_for('applications') }}">마감 일정</a></p>
+  {% endif %}
+
+  <section class="editor" data-editor data-company="{{ company }}"
+           data-save-url="{{ url_for('essay_save_draft', company=company, qnum=qnum) }}"
+           data-key="pm:draft:{{ company }}:{{ qnum }}"
+           {% if request.args.get('saved') %}data-clear-key="pm:new:{{ company }}"{% endif %}>
+    <div class="editor-head">
+      <label for="draft">내 초안</label>
+      <label class="limit">글자수 제한 <input type="number" data-limit min="1" max="10000" value="{{ char_limit or '' }}" placeholder="없음"></label>
+    </div>
+    <p class="restore" data-restore hidden>저장하지 못한 내용이 이 브라우저에 남아 있어요.
+      <button type="button" data-restore-yes>되살리기</button>
+      <button type="button" data-restore-no>버리기</button>
+    </p>
+    <textarea id="draft" data-draft>{{ draft }}</textarea>
+    <div class="meter" data-meter hidden><div></div></div>
+    <p class="counter" data-counter></p>
+    <p class="save-status" data-status aria-live="polite">입력을 멈추면 자동으로 저장돼요.</p>
+    <div class="name-warnings" data-warnings aria-live="polite">
+      {% for w in warnings %}<p><strong>‘{{ w.name }}’</strong> 이름이 {{ w.count }}번 남아 있어요. <span>…{{ w.snippet }}…</span></p>{% endfor %}
+    </div>
+    {% if is_demo %}
+      <p class="demo-note">체험해 보기: 초안에 다른 지원 기업인 '{{ demo_other_company }}'를 넣으면 경고가 떠요.</p>
+    {% endif %}
+  </section>
+
+  {% if is_demo %}
+    <p class="demo-note">체험판은 AI를 꺼 둬서 아래 버튼을 눌러도 새 결과가 만들어지지 않아요. 각 버튼이 만드는 결과는 아래 예시에서 볼 수 있어요.</p>
+  {% endif %}
+
   <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
-    <form method="post" action="{{ url_for('essay_critique', company=company, qnum=qnum) }}">
+    <form data-flush method="post" action="{{ url_for('essay_critique', company=company, qnum=qnum) }}">
       <button type="submit" class="button-secondary">첨삭해줘</button>
     </form>
-    <form method="post" action="{{ url_for('essay_quantify', company=company, qnum=qnum) }}">
+    <form data-flush method="post" action="{{ url_for('essay_quantify', company=company, qnum=qnum) }}">
       <button type="submit" class="button-secondary">수치화해줘</button>
     </form>
-    <a class="button-secondary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;" href="{{ url_for('essay_diagnose', company=company, qnum=qnum) }}">시장 적합성 진단</a>
-    <form method="post" action="{{ url_for('essay_interview_script', company=company, qnum=qnum) }}">
+    <a data-flush class="button-secondary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;" href="{{ url_for('essay_diagnose', company=company, qnum=qnum) }}">시장 적합성 진단</a>
+    <form data-flush method="post" action="{{ url_for('essay_interview_script', company=company, qnum=qnum) }}">
       <button type="submit" class="button-secondary">예상 면접질문 스크립트</button>
     </form>
-    <form method="post" action="{{ url_for('essay_interview_start', company=company, qnum=qnum) }}">
+    <form data-flush method="post" action="{{ url_for('essay_interview_start', company=company, qnum=qnum) }}">
       <button type="submit" class="button-secondary">실전 모의면접 시작</button>
     </form>
   </div>
 
-  <div class="essay-body">{{ content }}</div>
+  <div class="essay-body">{{ rest | essay_html }}</div>
 
   <a class="back-link" href="{{ url_for('companies_detail', name=company) }}">← {{ company }} 분석 결과로</a>
   <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
     이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
   </footer>
+  <script src="{{ url_for('static', filename='editor.js') }}"></script>
 </body>
 </html>

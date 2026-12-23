@@ -14,7 +14,7 @@
   {% endif %}
 
   {% if experiences|length == 0 %}
-    <div class="empty">경험이 없어요. 먼저 경험을 추가해주세요.</div>
+    <div class="empty">AI 초안은 경험을 먼저 추가해야 만들 수 있어요. 직접 쓴 초안은 아래에 바로 넣을 수 있어요.</div>
   {% else %}
     <form method="post">
       <label for="question_text">문항</label>
@@ -34,23 +34,34 @@
       <p style="color:#999; font-size:12px; margin-top:6px;">이건 하나의 제안일 뿐이에요 — 그대로 쓰지 않고 자유롭게 고쳐도 괜찮아요.</p>
     </form>
 
-    <hr class="section-divider">
-    <h2 style="font-size:16px;">이미 써둔 초안이 있다면</h2>
-    <p style="color:#777; font-size:13px;">AI가 새로 쓰지 않고, 붙여넣은 초안을 그대로 저장해서 바로 첨삭·수치화·진단·면접 준비로 넘어가요.</p>
-    <form method="post" action="{{ url_for('companies_essay_manual', name=data.company) }}">
-      <label for="manual_question_text">문항</label>
-      <textarea id="manual_question_text" name="manual_question_text" placeholder="예: 지원 동기와 입사 후 포부를 서술하시오"></textarea>
-
-      <label for="manual_draft_text">내가 쓴 초안</label>
-      <textarea id="manual_draft_text" name="manual_draft_text" style="min-height:200px;"></textarea>
-
-      <button type="submit" class="button-secondary">이 초안으로 저장하고 다듬기</button>
-    </form>
   {% endif %}
+
+  <hr class="section-divider">
+  <h2 style="font-size:16px;">이미 써둔 초안이 있다면</h2>
+  <p style="color:#777; font-size:13px;">AI가 새로 쓰지 않고, 붙여넣은 초안을 그대로 저장해서 바로 첨삭·수치화·진단·면접 준비로 넘어가요.</p>
+  <form method="post" action="{{ url_for('companies_essay_manual', name=data.company) }}"
+        data-editor data-company="{{ data.company }}" data-check-url="{{ url_for('name_check') }}"
+        data-key="pm:new:{{ data.company }}">
+    <label for="manual_question_text">문항</label>
+    <textarea id="manual_question_text" name="manual_question_text" placeholder="예: 지원 동기와 입사 후 포부를 서술하시오"></textarea>
+
+    <label for="manual_char_limit">글자수 제한 (없으면 비워두세요)</label>
+    <input type="number" id="manual_char_limit" name="manual_char_limit" min="1" max="10000" placeholder="예: 800" data-limit>
+
+    <label for="manual_draft_text">내가 쓴 초안</label>
+    <textarea id="manual_draft_text" name="manual_draft_text" style="min-height:200px;" data-draft></textarea>
+    <div class="meter" data-meter hidden><div></div></div>
+    <p class="counter" data-counter></p>
+    <p class="save-status" data-status aria-live="polite">쓰는 동안 이 브라우저에 임시 보관돼요.</p>
+    <div class="name-warnings" data-warnings aria-live="polite"></div>
+
+    <button type="submit" class="button-secondary">이 초안으로 저장하고 다듬기</button>
+  </form>
 
   <a class="back-link" href="{{ url_for('companies_detail', name=data.company) }}">← {{ data.company }} 분석 결과로</a>
   <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
     이 사이트의 자소서 초안·첨삭·수치화·시장 진단·면접 질문 등 일부 콘텐츠는 AI(Google Gemini)가 생성합니다. 참고용으로만 활용하고, 제출 전 반드시 직접 검토·수정하세요.
   </footer>
+  <script src="{{ url_for('static', filename='editor.js') }}"></script>
 </body>
 </html>

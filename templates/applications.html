@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마감 일정</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>마감 일정</h1>
+  <p class="lead">마감일과 분량을 넣으면, 마감 전날까지 끝내려면 오늘 얼마를 써야 하는지 알려 줘요. 쓴 분량은 저장한 자소서에서 셉니다.</p>
+
+  {% if not paces %}
+    <div class="empty">아직 넣은 일정이 없어요.</div>
+  {% endif %}
+  {% set deletable = true %}
+  {% for p in paces %}{% include "_pace_card.html" %}{% endfor %}
+
+  <hr class="section-divider">
+  <h2 style="font-size:18px;">일정 넣기</h2>
+  {% if error %}<p class="ai-error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label for="company">기업명</label>
+    <input type="text" id="company" name="company" list="company-names" value="{{ form.company }}" placeholder="예: 와일리" required>
+    <datalist id="company-names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+    <label for="deadline">마감일</label>
+    <input type="date" id="deadline" name="deadline" value="{{ form.deadline }}" required>
+    <label for="questions">문항 수</label>
+    <input type="number" id="questions" name="questions" min="1" max="20" value="{{ form.questions }}" required>
+    <label for="chars_per_question">문항당 글자수</label>
+    <input type="number" id="chars_per_question" name="chars_per_question" min="50" max="5000" value="{{ form.chars_per_question }}" required>
+    <div><button type="submit">넣기</button></div>
+    <p class="save-status">같은 기업을 다시 넣으면 그 일정이 바뀌어요.</p>
+  </form>
+
+  <a class="back-link" href="{{ url_for('index') }}">← 경험 데이터베이스로</a>
+  <footer style="margin-top:40px; padding-top:14px; border-top:1px solid #e2e2e2; color:#999; font-size:12px;">
+    글자수·기업명 검사·마감 계산은 AI 없이 정해진 규칙으로 동작합니다. 제출 전에 지원처의 글자수 기준을 직접 확인하세요.
+  </footer>
+  <script src="{{ url_for('static', filename='confirm.js') }}"></script>
+</body>
+</html>

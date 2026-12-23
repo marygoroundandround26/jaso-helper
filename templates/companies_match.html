@@ -29,7 +29,7 @@
         <button type="submit">STAR로 재구성</button>
       </form>
 
-      {% if matched_id == exp.id %}
+      {% if matched_id == exp.id or exp.situation %}
         <div style="margin-top:12px; border-top:1px dashed #ccc; padding-top:12px;">
           <p><strong>Situation:</strong> {{ exp.situation }}</p>
           <p><strong>Task:</strong> {{ exp.task }}</p>

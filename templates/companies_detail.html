@@ -15,10 +15,12 @@
       <a class="button" href="{{ url_for('companies_essay_new', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 자소서 초안</a>
       <a class="button" href="{{ url_for('companies_keyword_gap', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 키워드 갭 분석</a>
       <a class="button" href="{{ url_for('companies_resume_rewrite', name=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 이력서 재작성</a>
+      <a class="button" href="{{ url_for('applications', company=data.company) }}" style="background:var(--white); color:var(--orange); border:1px solid var(--orange);">+ 마감 넣기</a>
       <a class="button" href="{{ url_for('companies_new') }}">+ 다른 기업 분석</a>
     </div>
   </div>
 
+  {% if data.direction is defined %}
   <div class="card">
     <span class="category">방향성</span>
     <p>{{ data.direction }}</p>
@@ -35,6 +37,9 @@
     <span class="category">분석 레포트</span>
     <p>{{ data.analysis_report }}</p>
   </div>
+  {% else %}
+    <p class="lead">아직 기업 분석을 하지 않았어요. 직접 쓴 초안은 "+ 자소서 초안"에서 바로 넣을 수 있어요.</p>
+  {% endif %}
 
   {% if data.sources %}
     <div class="card">

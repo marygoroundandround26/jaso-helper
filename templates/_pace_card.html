@@ -1,0 +1,15 @@
+<div class="card pace {{ p.state }}">
+  <div class="pace-head">
+    <span class="dday">{{ p.label }}</span>
+    <h3><a href="{{ url_for('companies_detail', name=p.company) }}">{{ p.company }}</a></h3>
+    <span class="period">{{ p.deadline }} 마감 · {{ p.questions }}문항</span>
+  </div>
+  <div class="meter"><div style="width:{{ [p.percent, 100]|min }}%"></div></div>
+  <p class="counter">{{ "{:,}".format(p.written) }} / {{ "{:,}".format(p.target) }}자</p>
+  <p class="pace-message">{{ p.message }}</p>
+  {% if deletable %}
+    <form method="post" action="{{ url_for('application_delete', app_id=p.id) }}">
+      <button type="button" class="button-secondary small" onclick="confirmDelete(this, '한번 더 누르면 삭제돼요')">일정 삭제</button>
+    </form>
+  {% endif %}
+</div>

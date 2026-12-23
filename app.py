@@ -1,12 +1,19 @@
 import json
 import mimetypes
 import os
+import re
 import shutil
-from datetime import datetime
+import uuid
+from contextvars import ContextVar
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, send_file, send_from_directory, url_for
+from flask import Flask, g, jsonify, redirect, render_template, request, send_file, send_from_directory, url_for
+from markupsafe import Markup, escape
+
+import demo_data
+import pacing
 
 load_dotenv()
 
@@ -20,15 +27,45 @@ PROMPTS_DIR = BASE_DIR / "prompts"
 IS_DEPLOYED = bool(os.environ.get("VERCEL") or os.environ.get("DEMO_MODE"))
 DATA_ROOT = Path(os.environ.get("DATA_ROOT", "/tmp/jaso-data")) if IS_DEPLOYED else BASE_DIR / "jaso-data"
 
-DATA_FILE = DATA_ROOT / "experiences.json"
-TRASH_FILE = DATA_ROOT / "trash.json"
-COMPANIES_DIR = DATA_ROOT / "companies"
-JOB_RESEARCH_DIR = DATA_ROOT / "job-research"
-ESSAYS_DIR = DATA_ROOT / "essays"
-PROFILE_PATH = DATA_ROOT / "profile.json"
-INTERVIEW_STATE_PATH = DATA_ROOT / "interview_session.json"
-OUTPUT_DIR = DATA_ROOT / "output"
-ATTACHMENTS_DIR = DATA_ROOT / "attachments"
+# 체험판은 여러 사람이 같은 서버를 쓰므로, 방문자(쿠키)마다 데이터 폴더를 따로 둔다.
+_visitor_id = ContextVar("visitor_id", default="shared")
+VISITOR_COOKIE = "pm_visitor"
+
+
+class VisitorPath(os.PathLike):
+    """쓸 때마다 현재 방문자의 폴더 기준으로 계산되는 경로."""
+
+    def __init__(self, relative):
+        self._relative = relative
+
+    def _now(self):
+        return DATA_ROOT / "visitors" / _visitor_id.get() / self._relative
+
+    def __fspath__(self):
+        return str(self._now())
+
+    __str__ = __fspath__
+
+    def __truediv__(self, other):
+        return self._now() / other
+
+    def __getattr__(self, attr):
+        return getattr(self._now(), attr)
+
+
+def data_path(relative):
+    return VisitorPath(relative) if IS_DEPLOYED else DATA_ROOT / relative
+
+
+DATA_FILE = data_path("experiences.json")
+TRASH_FILE = data_path("trash.json")
+COMPANIES_DIR = data_path("companies")
+JOB_RESEARCH_DIR = data_path("job-research")
+ESSAYS_DIR = data_path("essays")
+PROFILE_PATH = data_path("profile.json")
+INTERVIEW_STATE_PATH = data_path("interview_session.json")
+OUTPUT_DIR = data_path("output")
+ATTACHMENTS_DIR = data_path("attachments")
 ATTACHMENT_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 ATTACHMENT_DOC_EXTS = {".pptx"}
 
@@ -247,14 +284,61 @@ def load_essay(company, qnum):
         return f.read()
 
 
-def save_essay(company, qnum, content):
+def save_essay(company, qnum, content, backup=True):
+    application_paces()  # 글이 바뀌기 전에 오늘 시작 분량을 기록해 둔다.
     ESSAYS_DIR.mkdir(parents=True, exist_ok=True)
     path = essay_path(company, qnum)
-    if path.exists():
+    if backup and path.exists():
         backup_path = ESSAYS_DIR / f"{sanitize_filename(company)}_{qnum}_v이전.md"
         path.replace(backup_path)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
+
+
+def applications_path():
+    return DATA_FILE.parent / "applications.json"
+
+
+def load_applications():
+    path = applications_path()
+    if not path.exists():
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_applications(applications):
+    path = applications_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(applications, f, ensure_ascii=False, indent=2)
+
+
+def other_company_names():
+    """기업명 오기 검사에 쓸 이름: 분석한 기업 + 마감 일정에 넣은 기업."""
+    return list_companies() + [a["company"] for a in load_applications()]
+
+
+def draft_lengths(company):
+    return [
+        len(pacing.get_draft(load_essay(company, n) or ""))
+        for n in list_essays(company) if n.isdigit()
+    ]
+
+
+def application_paces():
+    """다가오는 마감이 먼저, 지난 마감은 뒤로."""
+    today = pacing.today_kst()
+    applications, paces, new_day = load_applications(), [], False
+    for a in applications:
+        lengths = draft_lengths(a["company"])
+        if a.get("day") != today.isoformat():
+            a["day"], a["day_written"] = today.isoformat(), pacing.written_total(a, lengths)
+            new_day = True
+        paces.append(pacing.pace(a, lengths, today))
+    if new_day:
+        save_applications(applications)
+    return sorted(paces, key=lambda p: (p["days_left"] < 0, abs(p["days_left"])))
 
 
 def load_profile():
@@ -317,7 +401,7 @@ def call_gemini_json(prompt, image_paths=None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         if IS_DEPLOYED:
-            return None, "체험 환경에서는 AI 기능이 꺼져 있어요. 직접 실행하면 본인의 Gemini API 키로 이 기능을 써볼 수 있어요."
+            return None, f"체험판은 AI를 꺼 둬서 새로 만들지는 않아요. '{demo_data.COMPANY_NAME}'에 미리 작성해 둔 예시 결과로 화면을 볼 수 있어요."
         return None, "GEMINI_API_KEY가 설정되어 있지 않아요. .env 파일에 키를 넣은 뒤 서버를 다시 시작해주세요."
 
     try:
@@ -601,12 +685,73 @@ def rewrite_resume(resume_text, known_numbers):
 @app.route("/")
 def index():
     experiences = load_experiences()
-    return render_template("index.html", experiences=experiences)
+    return render_template("index.html", experiences=experiences, paces=application_paces())
 
 
 @app.route("/showcase")
 def showcase():
     return send_file(BASE_DIR / "showcase.html")
+
+
+def bounded_int(value, low, high):
+    try:
+        number = int(str(value).strip())
+    except ValueError:
+        return None
+    return number if low <= number <= high else None
+
+
+@app.route("/applications", methods=["GET", "POST"])
+def applications():
+    error = None
+    form = {"company": request.args.get("company", ""), "deadline": "", "questions": "3", "chars_per_question": "700"}
+    if request.method == "POST":
+        form = {key: request.form.get(key, "").strip() for key in form}
+        company = sanitize_filename(form["company"])
+        questions = bounded_int(form["questions"], 1, 20)
+        per_question = bounded_int(form["chars_per_question"], 50, 5000)
+        try:
+            deadline = date.fromisoformat(form["deadline"]).isoformat()
+        except ValueError:
+            deadline = None
+        if not company.strip("."):
+            error = "기업명을 입력해주세요."
+        elif deadline is None:
+            error = "마감일을 선택해주세요."
+        elif questions is None or per_question is None:
+            error = "문항 수는 1~20, 문항당 글자수는 50~5,000 사이로 입력해주세요."
+        else:
+            previous = load_applications()
+            saved = [a for a in previous if a["company"] != company]
+            today_record = next(
+                ({k: a[k] for k in ("day", "day_written") if k in a} for a in previous if a["company"] == company), {}
+            )
+            saved.append({
+                **today_record, "id": uuid.uuid4().hex[:8], "company": company, "deadline": deadline,
+                "questions": questions, "chars_per_question": per_question,
+            })
+            save_applications(saved)
+            if load_company(company) is None:
+                # 기업 분석 전에도 직접 쓴 초안을 넣을 수 있게 이름만 있는 기록을 만든다.
+                save_company({"company": company})
+            return redirect(url_for("applications"))
+    return render_template(
+        "applications.html", paces=application_paces(), names=list_companies(), error=error, form=form
+    )
+
+
+@app.route("/applications/<app_id>/delete", methods=["POST"])
+def application_delete(app_id):
+    save_applications([a for a in load_applications() if a["id"] != app_id])
+    return redirect(url_for("applications"))
+
+
+@app.route("/name-check", methods=["POST"])
+def name_check():
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text", ""))[:20000]
+    company = str(data.get("company", ""))
+    return jsonify(warnings=pacing.find_other_companies(text, company, other_company_names()))
 
 
 @app.route("/companies")
@@ -794,9 +939,21 @@ def companies_essay_manual(name):
         )
 
     next_num = next_essay_number(name)
-    content = f"# 문항\n{question_text}\n\n## 3. 자소서 초안\n{draft_text}\n"
+    limit = bounded_int(request.form.get("manual_char_limit", ""), 1, 10000)
+    content = pacing.set_draft(f"# 문항\n{pacing.normalize(question_text)}\n", draft_text)
+    content = pacing.set_char_limit(content, limit)
     save_essay(name, next_num, content)
-    return redirect(url_for("essay_detail", company=name, qnum=next_num))
+    return redirect(url_for("essay_detail", company=name, qnum=next_num, saved=1))
+
+
+def render_essay(company, qnum, content, error=None):
+    draft = pacing.get_draft(content)
+    return render_template(
+        "essay_detail.html", company=company, qnum=qnum, content=content, error=error,
+        draft=draft, rest=pacing.remove_draft(content), char_limit=pacing.get_char_limit(content),
+        warnings=pacing.find_other_companies(draft, company, other_company_names()),
+        pace=next((p for p in application_paces() if p["company"] == company), None),
+    )
 
 
 @app.route("/essays/<company>/<int:qnum>")
@@ -804,7 +961,30 @@ def essay_detail(company, qnum):
     content = load_essay(company, qnum)
     if content is None:
         return redirect(url_for("companies_index"))
-    return render_template("essay_detail.html", company=company, qnum=qnum, content=content, error=None)
+    return render_essay(company, qnum, content)
+
+
+@app.route("/essays/<company>/<int:qnum>/draft", methods=["POST"])
+def essay_save_draft(company, qnum):
+    content = load_essay(company, qnum)
+    if content is None:
+        return jsonify(ok=False, error="저장된 글을 찾지 못했어요. 내용을 복사해 두세요."), 404
+    data = request.get_json(silent=True) or {}
+    draft = data.get("draft")
+    if not isinstance(draft, str) or len(draft) > 20000:
+        return jsonify(ok=False, error="저장할 수 없는 내용이에요 (20,000자까지)."), 400
+    updated = pacing.set_draft(content, draft)
+    if "limit" in data:
+        updated = pacing.set_char_limit(updated, bounded_int(data["limit"], 1, 10000))
+    changed = pacing.normalize(updated) != pacing.normalize(content)
+    if changed:
+        # 이전 버전 백업은 이번 편집의 첫 저장 때만 남긴다.
+        save_essay(company, qnum, updated, backup=bool(data.get("first")))
+    pace = next((p for p in application_paces() if p["company"] == company), None)
+    return jsonify(
+        ok=True, changed=changed, pace_message=pace and pace["message"],
+        warnings=pacing.find_other_companies(draft, company, other_company_names()),
+    )
 
 
 @app.route("/essays/<company>/<int:qnum>/critique", methods=["POST"])
@@ -814,7 +994,7 @@ def essay_critique(company, qnum):
         return redirect(url_for("companies_index"))
     result, error = critique_essay(content)
     if error:
-        return render_template("essay_detail.html", company=company, qnum=qnum, content=content, error=error)
+        return render_essay(company, qnum, content, error)
     content += "\n\n## 6. 첨삭 결과\n" + format_critique(result)
     save_essay(company, qnum, content)
     return redirect(url_for("essay_detail", company=company, qnum=qnum))
@@ -827,7 +1007,7 @@ def essay_quantify(company, qnum):
         return redirect(url_for("companies_index"))
     result, error = quantify_essay(content)
     if error:
-        return render_template("essay_detail.html", company=company, qnum=qnum, content=content, error=error)
+        return render_essay(company, qnum, content, error)
     content += "\n\n## 7. 수치화 제안\n" + format_quantify(result)
     save_essay(company, qnum, content)
     return redirect(url_for("essay_detail", company=company, qnum=qnum))
@@ -842,7 +1022,7 @@ def essay_interview_script(company, qnum):
     company_context = f"기업명: {company_data.get('company', company)}\n방향성: {company_data.get('direction', '')}"
     result, error = generate_interview_questions(content, company_context)
     if error:
-        return render_template("essay_detail.html", company=company, qnum=qnum, content=content, error=error)
+        return render_essay(company, qnum, content, error)
     content += "\n\n## 9. 예상 면접질문 & 답변 스크립트\n" + format_interview_script(result)
     save_essay(company, qnum, content)
     return redirect(url_for("essay_detail", company=company, qnum=qnum))
@@ -857,7 +1037,7 @@ def essay_interview_start(company, qnum):
     company_context = f"기업명: {company_data.get('company', company)}\n방향성: {company_data.get('direction', '')}"
     result, error = generate_interview_questions(content, company_context)
     if error:
-        return render_template("essay_detail.html", company=company, qnum=qnum, content=content, error=error)
+        return render_essay(company, qnum, content, error)
 
     interview_state = {
         "company": company,
@@ -1416,56 +1596,76 @@ def delete_experience_forever(exp_id):
 
 
 def seed_demo_data_if_empty():
-    """배포 환경에서 데이터가 비어있으면, 완전히 새로 지어낸 익명 체험용 데이터를 채워 넣는다.
-    실제 사용자 데이터를 재사용하지 않는다 — 전부 가상의 예시 내용이다."""
+    """배포 환경에서 이 방문자의 데이터가 비어있으면 가상의 예시(demo_data.py)를 채운다."""
     if not IS_DEPLOYED or DATA_FILE.exists():
         return
 
-    save_experiences([
-        {
-            "id": "exp_001", "category": "인턴", "org_type": "근로", "org_name": "체험용 물류 스타트업",
-            "title": "재고 데이터 정리 및 리포트 자동화", "period": "2025.06 ~ 2025.08",
-            "field": "생산/제조", "position": "인턴", "tags": ["문제해결", "꼼꼼함"],
-            "duties": "매주 수기로 작성하던 재고 현황표를 스프레드시트 함수로 자동 집계되도록 정리했습니다.",
-            "performance": "리포트 작성 시간을 주당 3시간에서 30분으로 줄였습니다.",
-            "insight": "반복 작업을 표준화하면 실수도 줄고 시간도 절약된다는 걸 배웠습니다.",
-            "situation": "", "task": "", "action": "", "result": "",
-            "attachments": [], "links": [],
-        },
-        {
-            "id": "exp_002", "category": "대내(교내)활동", "org_type": "동아리", "org_name": "체험용 홍보 동아리",
-            "title": "신입 부원 모집 캠페인 기획", "period": "2025.03 ~ 2025.04",
-            "field": "마케팅/홍보", "position": "홍보부장", "tags": ["기획력", "협업"],
-            "duties": "SNS 콘텐츠 캘린더를 만들고 부원 5명과 역할을 나눠 카드뉴스를 제작했습니다.",
-            "performance": "지난해 대비 지원자 수가 40% 늘었습니다.",
-            "insight": "명확한 역할 분담이 협업 속도를 크게 높인다는 걸 체감했습니다.",
-            "situation": "", "task": "", "action": "", "result": "",
-            "attachments": [], "links": [],
-        },
+    save_experiences(demo_data.EXPERIENCES)
+    save_company(demo_data.COMPANY)
+    save_company({"company": demo_data.OTHER_COMPANY_NAME})
+    save_job_research(demo_data.JOB_RESEARCH)
+    save_essay(
+        demo_data.COMPANY_NAME, 1,
+        f"# 문항\n{demo_data.QUESTION}\n\n(글자수 제한: 500)\n\n{demo_data.SAMPLE_NOTE}\n\n"
+        f"## 3. 자소서 초안\n{demo_data.DRAFT}\n\n"
+        f"## 6. 첨삭 결과\n{format_critique(demo_data.CRITIQUE)}\n\n"
+        f"## 7. 수치화 제안\n{format_quantify(demo_data.QUANTIFY)}\n\n"
+        f"## 8. 시장 적합성 진단\n{format_diagnosis(demo_data.DIAGNOSIS)}\n\n"
+        f"## 9. 예상 면접질문 & 답변 스크립트\n{format_interview_script(demo_data.INTERVIEW)}\n",
+    )
+    today = pacing.today_kst()
+    save_applications([
+        {**item, "deadline": (today + timedelta(days=item["in_days"])).isoformat()}
+        for item in demo_data.APPLICATIONS
     ])
 
-    save_company({
-        "company": "체험용 테크기업",
-        "direction": "이 내용은 체험을 위해 만든 가상의 예시입니다. 실제 기업 정보가 아닙니다.",
-        "recent_issues": "예시 데이터입니다.",
-        "global_market": "예시 데이터입니다.",
-        "analysis_report": "예시 데이터입니다.",
-        "sources": ["체험용 예시"],
-    })
 
-    save_job_research({
-        "job_role": "체험용 서비스 기획", "reason": "체험을 위해 만든 예시 데이터입니다.",
-        "interviews": [], "postings": [], "job_description": None,
-    })
-
-    save_essay(
-        "체험용 테크기업", 1,
-        "# 문항\n지원 동기를 서술하시오\n\n## 3. 자소서 초안\n"
-        "이 내용은 체험을 위해 만든 예시 자소서입니다. 실제 지원 내용이 아닙니다.",
-    )
+@app.before_request
+def use_visitor_data():
+    if not IS_DEPLOYED or request.endpoint in ("static", "showcase"):
+        return
+    visitor = request.cookies.get(VISITOR_COOKIE, "")
+    if not re.fullmatch(r"[0-9a-f]{32}", visitor):
+        visitor = uuid.uuid4().hex
+        g.new_visitor = visitor
+    _visitor_id.set(visitor)
+    seed_demo_data_if_empty()
 
 
-seed_demo_data_if_empty()
+@app.after_request
+def remember_visitor(response):
+    visitor = g.pop("new_visitor", None)
+    if visitor:
+        response.set_cookie(
+            VISITOR_COOKIE, visitor, max_age=60 * 60 * 24, httponly=True, samesite="Lax",
+            secure=bool(os.environ.get("VERCEL")),
+        )
+    return response
+
+
+@app.context_processor
+def inject_demo_flag():
+    return {
+        "is_demo": IS_DEPLOYED, "demo_company": demo_data.COMPANY_NAME,
+        "demo_other_company": demo_data.OTHER_COMPANY_NAME,
+    }
+
+
+@app.template_filter("essay_html")
+def essay_html(content):
+    """자소서 md 텍스트를 제목·문단으로 보여준다. 원문은 모두 이스케이프한다."""
+    blocks = []
+    for line in content.replace("\r\n", "\n").split("\n"):
+        heading = re.match(r"^#{1,3}\s+(?:\d+\.\s*)?(.*)$", line)
+        if heading:
+            blocks.append(Markup("<h2>{}</h2>").format(heading.group(1)))
+        elif line.strip():
+            is_note = line.startswith("> ")
+            text = str(escape(line[2:] if is_note else line.strip()))
+            text = Markup(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text))
+            css = "note" if is_note else ("sub" if line.startswith("  ") else "")
+            blocks.append(Markup('<p class="{}">{}</p>').format(css, text))
+    return Markup("").join(blocks)
 
 
 if __name__ == "__main__":
